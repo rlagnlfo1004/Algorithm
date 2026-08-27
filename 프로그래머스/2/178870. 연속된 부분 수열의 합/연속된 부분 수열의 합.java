@@ -1,30 +1,37 @@
 class Solution {
     public int[] solution(int[] sequence, int k) {
-        
-        int start = 0;
-        int end = 0;
-        int minLength = Integer.MAX_VALUE;
+        int n = sequence.length;
         int sum = sequence[0];
+        int s = 0, e = 0;
+        int bestLen = Integer.MAX_VALUE;
         int[] answer = new int[2];
         
-        while(start <= end) {
-            if(sum == k) {
-                if(minLength > end - start) {
-                    minLength = end - start;
-                    answer[0] = start;
-                    answer[1] = end;
+        while (s <= e && e < n) {
+            if (sum < k) {
+                e++;
+                if (e < n) sum += sequence[e];
+                else break;
+            } else if (sum > k) {
+                sum -= sequence[s];
+                s++;
+                if(s > e) {
+                    e = s;
+                    if (e < n) sum += sequence[e];
+                }
+            } else {
+                int len = e - s;
+                if(len < bestLen) {
+                    answer[0] = s;
+                    answer[1] = e;
+                    bestLen = len;
                 }
                 
-                if(end < sequence.length - 1) {
-                    sum -= sequence[start++];
-                    sum += sequence[++end];
-                } else break;
-            } else if(sum > k) {
-                sum -= sequence[start++];
-            } else {
-                if(end < sequence.length - 1) {
-                    sum += sequence[++end];
-                } else break;
+                sum -= sequence[s];
+                s++;
+                if (s > e) {
+                    e = s;
+                    if (e < n) sum += sequence[e];
+                }
             }
         }
         
