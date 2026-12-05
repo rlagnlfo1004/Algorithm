@@ -1,78 +1,67 @@
-/* ************************************************************************** */
-/*                                                                            */
-/*                                                      :::    :::    :::     */
-/*   Problem Number: 1325                              :+:    :+:      :+:    */
-/*                                                    +:+    +:+        +:+   */
-/*   By: hrkim2001 <boj.kr/u/hrkim2001>              +#+    +#+          +#+  */
-/*                                                  +#+      +#+        +#+   */
-/*   https://boj.kr/1325                           #+#        #+#      #+#    */
-/*   Solved: 2026/03/15 20:39:33 by hrkim2001     ###          ###   ##.kr    */
-/*                                                                            */
-/* ************************************************************************** */
-import java.util.*;
 import java.io.*;
+import java.util.*;
 
-public class Main {
+class Main {
 
-    static int N;
+    static boolean[] visited;
+    static int[] count;
+    static int N, M;
     static ArrayList<Integer>[] A;
-    static int[] visited;
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(System.out));
         StringTokenizer st = new StringTokenizer(br.readLine());
-    
         N = Integer.parseInt(st.nextToken());
-        int M = Integer.parseInt(st.nextToken());
+        M = Integer.parseInt(st.nextToken());
 
-        visited = new int[N + 1];
+        count = new int[N + 1];
+        visited = new boolean[N + 1];
         A = new ArrayList[N + 1];
-        for(int i = 1; i <= N; i++) A[i] = new ArrayList<>();
+        
+        for(int i = 0; i <= N; i++) {
+            A[i] = new ArrayList<>();
+        }
 
         for(int i = 0; i < M; i++) {
-            st = new StringTokenizer(br.readLine());
+            st =  new StringTokenizer(br.readLine());
             int a = Integer.parseInt(st.nextToken());
             int b = Integer.parseInt(st.nextToken());
-            A[b].add(a);
+            A[a].add(b);
         }
+
+        for(int i = 1; i <= N; i++) {
+            Arrays.fill(visited, false);
+            BFS(i);
+        }
+
 
         int max = 0;
-        int[] result = new int[N + 1];
         for(int i = 1; i <= N; i++) {
-            result[i] = BFS(i);
-            max = Math.max(max, result[i]);
+            max = Math.max(count[i], max);
         }
 
+        StringBuilder sb = new StringBuilder();
         for(int i = 1; i <= N; i++) {
-            if(result[i] == max) bw.write(i + " ");
+            if(count[i] == max) sb.append(i).append(" ");
         }
-        
-        bw.flush();
-        bw.close();
-        br.close();
+        System.out.println(sb.toString().trim());
     }
 
-    static int BFS(int s) {
-        int[] q = new int[N + 1]; 
-        int head = 0;
-        int tail = 0;
+    public static void BFS(int index) {
+        Queue<Integer> queue = new ArrayDeque<>();
+        queue.add(index);
+        visited[index] = true;
 
-        q[tail++] = s;
-        visited[s] = s;
-        int count = 0;
-
-        while(head < tail) {
-            int now = q[head++];
-
+        while(!queue.isEmpty()) {
+            int now = queue.poll();
             for(int next : A[now]) {
-                if(visited[next] != s) {
-                    visited[next] = s;
-                    q[tail++] = next;
-                    count++;
+                if(!visited[next]) {
+                    visited[next] = true;
+                    count[next]++;
+                    queue.add(next);
                 }
             }
         }
-        return count;
+
     }
 }
