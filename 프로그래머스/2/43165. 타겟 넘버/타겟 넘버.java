@@ -6,13 +6,13 @@ class Solution {
         return answer;
     }
     
-    private void dfs(int sum, int stage, int[] numbers, int target) {
-        if(stage == numbers.length) {
-            if(sum == target) answer++;
+    private void dfs(int sum, int index, int[] numbers, int target) {
+        if(index == numbers.length) {
+            if (sum == target) answer++;
             return;
         }
         
-        dfs(sum + numbers[stage], stage + 1, numbers, target);
-        dfs(sum - numbers[stage], stage + 1, numbers, target);
+        dfs(sum + numbers[index], index + 1, numbers, target);
+        dfs(sum - numbers[index], index + 1, numbers, target);
     }
 }
