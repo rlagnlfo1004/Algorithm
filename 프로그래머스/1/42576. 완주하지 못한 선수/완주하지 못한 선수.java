@@ -2,21 +2,14 @@ import java.util.*;
 
 class Solution {
     public String solution(String[] participant, String[] completion) {
-        HashMap<String, Integer> map = new HashMap<>();
-
-        for(String par : participant) {
-            map.put(par, map.getOrDefault(par, 0) + 1);
-        }
+        Map<String, Integer> par = new HashMap<>();
+        for(String name : participant) par.put(name, par.getOrDefault(name, 0) + 1);
         
-        for(String com : completion) {
-            map.put(com, map.get(com) - 1);
-        }
+        for(String name : completion) par.put(name, par.get(name) - 1);
         
-        for (String key : map.keySet()) {
-            if (map.get(key) != 0) {
-                return key;
-            }
+        for(String name : par.keySet()) {
+            if(par.get(name) != 0) return name;
         }
-        return null;
+        return "";
     }
 }
