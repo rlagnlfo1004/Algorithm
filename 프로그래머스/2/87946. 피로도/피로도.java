@@ -6,18 +6,16 @@ class Solution {
         return dfs(k, 0, visited, dungeons);
     }
     
-    private int dfs(int hp, int count, boolean[] visited, int[][] dungeons) {
-        int maxCount = count;
+    private int dfs(int k, int count, boolean[] visited, int[][] dungeons) {
+        int max = count;
         
         for(int i = 0; i < dungeons.length; i++) {
-            if(!visited[i] && hp >= dungeons[i][0]) {
+            if(!visited[i] && k >= dungeons[i][0]) {
                 visited[i] = true;
-                int temp = dfs(hp - dungeons[i][1], count + 1, visited, dungeons);
-                
+                max = Math.max(max, dfs(k - dungeons[i][1], count + 1, visited, dungeons));
                 visited[i] = false;
-                maxCount = Math.max(maxCount, temp);
             }
         }
-        return maxCount;
+        return max;
     }
 }
