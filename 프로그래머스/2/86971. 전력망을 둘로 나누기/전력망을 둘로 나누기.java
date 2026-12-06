@@ -1,38 +1,36 @@
+import java.util.*;
+
 class Solution {
-    int[] parent;
+    List<List<Integer>> graph;
+    int n, answer;
     
     public int solution(int n, int[][] wires) {
-        int answer = n;
         
-        for(int t = 0; t < wires.length; t++) {
-            // 1. parent 초기화
-            parent = new int[n + 1];
-            for(int i = 1; i <= n; i++) parent[i] = i;
-            
-            // 2. t 번째 간선만 제외하고 전부 union
-            for(int i = 0; i < wires.length; i++) {
-                if(i == t) continue;
-                union(wires[i][0], wires[i][1]);
-            }
-            
-            // 3. 1번 노드와 같은 그룹인 노드 수 세기
-            int root = find(1), count = 0;
-            for(int x = 1; x <= n; x++) {
-                if(find(x) == root) count++;
-            }
-            answer = Math.min(answer, Math.abs(n - 2 * count));
+        this.n = n;
+        answer = n;
+        
+        graph = new ArrayList<>();
+        for(int i = 0; i <= n; i++) graph.add(new ArrayList<>());
+        for(int[] w : wires) {
+            graph.get(w[0]).add(w[1]);
+            graph.get(w[1]).add(w[0]);
         }
+        
+        dfs(1, 0);
         return answer;
     }
     
-    int find(int x) {
-        if(parent[x] == x) return x;
-        return parent[x] = find(parent[x]);
+    int dfs(int now, int parent) {
+        int size = 1;
+        for(int next : graph.get(now)) {
+            if(next == parent) continue;
+            size += dfs(next, now);
+        }
+        
+        if(parent != 0) {
+            answer = Math.min(answer, Math.abs(n - 2 * size));
+        }
+        return size;
     }
     
-    void union(int a, int b) {
-        a = find(a);
-        b = find(b);
-        if(a != b) parent[b] = a;
-    }
 }
