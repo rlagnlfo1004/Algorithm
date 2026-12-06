@@ -1,45 +1,38 @@
-import java.util.*;
-
 class Solution {
+    int[] parent;
     
-    static List<Integer>[] edge;
-
     public int solution(int n, int[][] wires) {
-        edge = new ArrayList[n + 1];
-        for(int i = 0; i <= n; i++) edge[i] = new ArrayList<>();
-        for(int i = 0; i < wires.length; i++) {
-            int a = wires[i][0], b = wires[i][1];
-            edge[a].add(b);
-            edge[b].add(a);
-        }
+        int answer = n;
         
-        int min = n;
-        for(int i = 0; i < wires.length; i++) {
-            int tmp = bfs(wires[i][0], wires[i][1], n);
-            min = Math.min(min, Math.abs(n - 2 * tmp));
+        for(int t = 0; t < wires.length; t++) {
+            // 1. parent 초기화
+            parent = new int[n + 1];
+            for(int i = 1; i <= n; i++) parent[i] = i;
+            
+            // 2. t 번째 간선만 제외하고 전부 union
+            for(int i = 0; i < wires.length; i++) {
+                if(i == t) continue;
+                union(wires[i][0], wires[i][1]);
+            }
+            
+            // 3. 1번 노드와 같은 그룹인 노드 수 세기
+            int root = find(1), count = 0;
+            for(int x = 1; x <= n; x++) {
+                if(find(x) == root) count++;
+            }
+            answer = Math.min(answer, Math.abs(n - 2 * count));
         }
-        return min;
+        return answer;
     }
     
-    private int bfs(int e1, int e2, int n) {
-        Queue<Integer> q = new ArrayDeque<>();
-        boolean[] visited = new boolean[n + 1];
-        int count = 1;
-        
-        q.add(e1);
-        visited[e1] = true;
-        visited[e2] = true;
-        
-        while(!q.isEmpty()) {
-            int now = q.poll();
-            for(int next : edge[now]) {
-                if(!visited[next]) {
-                    count++;
-                    visited[next] = true;
-                    q.add(next);
-                }
-            }
-        }
-        return count;
+    int find(int x) {
+        if(parent[x] == x) return x;
+        return parent[x] = find(parent[x]);
+    }
+    
+    void union(int a, int b) {
+        a = find(a);
+        b = find(b);
+        if(a != b) parent[b] = a;
     }
 }
