@@ -1,64 +1,50 @@
-import java.io.*;
 import java.util.*;
 
 class Main {
+    static int[] max;
 
-    static int[] max = new int[3];
-    static boolean[][] visited = new boolean[201][201];
-    static int[] sender = { 0, 0, 1, 1, 2, 2 };
-    static int[] receiver = { 1, 2, 0, 2, 0, 1 };
-    static Set<Integer> answer = new TreeSet<>();
-
-    public static void main(String[] args) throws IOException {
+    public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
-        max[0] = sc.nextInt();
-        max[1] = sc.nextInt();
-        max[2] = sc.nextInt();
+        max = new int[]{ sc.nextInt(), sc.nextInt(), sc.nextInt() };
 
-        BFS();
-        for(int ans : answer) System.out.print(ans + " ");
+        boolean[] answer = bfs();
+        StringBuilder sb = new StringBuilder();
+        for(int i = 0; i <= max[2]; i++) {
+            if(answer[i]) sb.append(i).append(' ');
+        }
+        System.out.println(sb.toString());
     }
 
-    private static void BFS() {
-        visited[0][0] = true;
-        answer.add(max[2]);
+    private static boolean[] bfs() {
+        boolean[][] visited = new boolean[201][201];
+        boolean[] answer = new boolean[201];
+        Queue<int[]> queue = new ArrayDeque<>();
 
-        Queue<Node> queue = new ArrayDeque<>();
-        queue.offer(new Node(0 ,0));
-        
+        visited[0][0] = true;
+        answer[max[2]] = true;
+        queue.offer(new int[] { 0, 0, max[2] });
+
+        int[] send = new int[] { 0, 0, 1, 1, 2, 2 };
+        int[] receive = new int[] { 1, 2, 0, 2, 0, 1 };
+
         while(!queue.isEmpty()) {
-            Node now = queue.poll();
-            int A = now.A;
-            int B = now.B;
-            int C = max[2] - A - B;
+            int[] now = queue.poll();
+            if(now[0] == 0) answer[now[2]] = true;
 
             for(int i = 0; i < 6; i++) {
-                int[] next = new int[]{ A, B, C };
-                next[receiver[i]] += next[sender[i]];
-                next[sender[i]] = 0;
+                int r = receive[i];
+                int s = send[i];
 
-                if(next[receiver[i]] > max[receiver[i]]) {
-                    next[sender[i]] += next[receiver[i]] - max[receiver[i]];
-                    next[receiver[i]] = max[receiver[i]];
-                }
+                int[] next = now.clone();
+                int amount = Math.min(max[r] - now[r], now[s]);
+                next[r] += amount;
+                next[s] -= amount;
 
-                if(!visited[next[0]][next[1]]) {
-                    if(next[0] == 0) answer.add(next[2]);
-                    queue.add(new Node(next[0], next[1]));
-                    visited[next[0]][next[1]] = true;
-                }
+                if(visited[next[0]][next[1]]) continue;
+                visited[next[0]][next[1]] = true;
+                queue.offer(new int[] { next[0], next[1], next[2]});
             }
         }
-
-    }
-}
-
-class Node {
-    int A;
-    int B;
-    
-    public Node (int a, int b) {
-        A = a;
-        B = b;
+        return answer;
     }
 }
