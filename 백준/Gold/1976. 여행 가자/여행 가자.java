@@ -1,18 +1,7 @@
-/* ************************************************************************** */
-/*                                                                            */
-/*                                                      :::    :::    :::     */
-/*   Problem Number: 1976                              :+:    :+:      :+:    */
-/*                                                    +:+    +:+        +:+   */
-/*   By: hrkim2001 <boj.kr/u/hrkim2001>              +#+    +#+          +#+  */
-/*                                                  +#+      +#+        +#+   */
-/*   https://boj.kr/1976                           #+#        #+#      #+#    */
-/*   Solved: 2026/03/17 23:52:18 by hrkim2001     ###          ###   ##.kr    */
-/*                                                                            */
-/* ************************************************************************** */
 import java.util.*;
 import java.io.*;
 
-public class Main {
+class Main {
 
     static int[] parent;
 
@@ -24,37 +13,34 @@ public class Main {
         parent = new int[N + 1];
         for(int i = 1; i <= N; i++) parent[i] = i;
 
-        StringTokenizer st;
         for(int i = 1; i <= N; i++) {
-            st = new StringTokenizer(br.readLine());
-
+            StringTokenizer st = new StringTokenizer(br.readLine());
             for(int j = 1; j <= N; j++) {
-                if(st.nextToken().equals("1") && i < j) {
-                    union(i, j);
-                }
+                if(st.nextToken().equals("1") && j > i) union(i, j);
             }
         }
 
-        st = new StringTokenizer(br.readLine());
-        int path = find(Integer.parseInt(st.nextToken()));
-
+        StringTokenizer st = new StringTokenizer(br.readLine());
+        int root = find(Integer.parseInt(st.nextToken()));
+        boolean answer = true;
         for(int i = 1; i < M; i++) {
-            if(path != find(Integer.parseInt(st.nextToken()))) {
-                System.out.println("NO");
-                return;
+            if(root != find(Integer.parseInt(st.nextToken()))) {
+                answer = false;
+                break;
             }
         }
-        System.out.println("YES");
-        br.close();
+
+        System.out.println(answer ? "YES" : "NO");
     }
 
-    static int find(int a) {
+    private static int find(int a) {
         if(a == parent[a]) return a;
-        
         return parent[a] = find(parent[a]);
     }
 
-    static void union(int a, int b) {
-        parent[find(b)] = find(a);
+    private static void union(int a, int b) {
+        a = find(a);
+        b = find(b);
+        if(a != b) parent[b] = a;
     }
 }
