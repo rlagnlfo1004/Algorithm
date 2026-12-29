@@ -1,66 +1,54 @@
-/* ************************************************************************** */
+/* ========================================================================== */
 /*                                                                            */
-/*                                                      :::    :::    :::     */
-/*   Problem Number: 1516                              :+:    :+:      :+:    */
-/*                                                    +:+    +:+        +:+   */
-/*   By: hrkim2001 <boj.kr/u/hrkim2001>              +#+    +#+          +#+  */
-/*                                                  +#+      +#+        +#+   */
-/*   https://boj.kr/1516                           #+#        #+#      #+#    */
-/*   Solved: 2026/04/06 22:14:33 by hrkim2001     ###          ###   ##.kr    */
+/*     _   _  ____    _  __ _                                                 */
+/*    | | | ||  _ \   | |/ /(_) _ __ ___     Problem : 1516                   */
+/*    | |_| || |_) |  | ' / | || '_ ` _ \    Author  : hrkim2001              */
+/*    |  _  ||  _ <   | . \ | || | | | | |   Link    : https://boj.kr/1516    */
+/*    |_| |_||_| \_\  |_|\_\|_||_| |_| |_|   Created : 2026/12/29 15:10:51    */
 /*                                                                            */
-/* ************************************************************************** */
+/* ========================================================================== */
 import java.util.*;
 import java.io.*;
 
-public class Main {
+class Main {
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(System.out));
-        
         int N = Integer.parseInt(br.readLine());
 
-        ArrayList<Integer>[] A = new ArrayList[N + 1];
-        for(int i = 1; i <= N; i++) {
-            A[i] = new ArrayList<>();
-        }
+        List<List<Integer>> A = new ArrayList<>();
+        for(int i = 0; i <= N; i++) A.add(new ArrayList<>());
         int[] D = new int[N + 1];
-        int[] W = new int[N + 1];
         int[] T = new int[N + 1];
 
-        StringTokenizer st;
-        for(int i = 1; i <= N; i++) {
-            st = new StringTokenizer(br.readLine());
-            W[i] = Integer.parseInt(st.nextToken());
-            T[i] = W[i];
-            int k;
-            while((k = Integer.parseInt(st.nextToken())) != -1) {
-                A[k].add(i);
-                D[i]++;
+        for(int e = 1; e <= N; e++) {
+            StringTokenizer st = new StringTokenizer(br.readLine());
+            T[e] = Integer.parseInt(st.nextToken());
+            int s;
+            while((s = Integer.parseInt(st.nextToken())) != -1) {
+                D[e]++;
+                A.get(s).add(e);
             }
         }
 
-        Queue<Integer> Q = new LinkedList<>();
+        Queue<Integer> Q = new ArrayDeque<>();
+        int[] answer = new int[N + 1];
         for(int i = 1; i <= N; i++) {
-            if(D[i] == 0) Q.add(i);
+            if(D[i] == 0) {
+                Q.offer(i);
+                answer[i] = T[i];
+            }
         }
-        
+
         while(!Q.isEmpty()) {
             int now = Q.poll();
-
-            for(int next : A[now]) {
-                D[next]--;
-                T[next] = Math.max(T[next], W[next] + T[now]);
-
-                if(D[next] == 0) Q.add(next);
+            for(int next : A.get(now)) {
+                answer[next] = Math.max(answer[next], answer[now] + T[next]);
+                if(--D[next] == 0) Q.offer(next);
             }
         }
 
-        for(int i = 1; i <= N; i++) {
-            bw.write(T[i] + "\n");
-        }
-
-        bw.flush();
-        bw.close();
-        br.close();
+        StringBuilder sb = new StringBuilder();
+        for(int i = 1; i <= N; i++) sb.append(answer[i]).append("\n");
+        System.out.print(sb.toString());
     }
 }
