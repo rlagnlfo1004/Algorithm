@@ -1,82 +1,69 @@
-/* ************************************************************************** */
-/*                                                                            */
-/*                                                      :::    :::    :::     */
-/*   Problem Number: 1753                              :+:    :+:      :+:    */
-/*                                                    +:+    +:+        +:+   */
-/*   By: hrkim2001 <boj.kr/u/hrkim2001>              +#+    +#+          +#+  */
-/*                                                  +#+      +#+        +#+   */
-/*   https://boj.kr/1753                           #+#        #+#      #+#    */
-/*   Solved: 2026/04/08 02:24:01 by hrkim2001     ###          ###   ##.kr    */
-/*                                                                            */
-/* ************************************************************************** */
 import java.util.*;
 import java.io.*;
 
 public class Main {
+
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(System.out));
         StringTokenizer st = new StringTokenizer(br.readLine());
-        
+
         int V = Integer.parseInt(st.nextToken());
         int E = Integer.parseInt(st.nextToken());
-        int K = Integer.parseInt(br.readLine());
+        int S = Integer.parseInt(br.readLine());
 
-        ArrayList<ArrayList<Node>> A = new ArrayList<>();
-        for(int i = 0; i <= V; i++) A.add(new ArrayList<>());
-        
-        int[] D = new int[V + 1];
-        for(int i = 1; i <= V; i++) D[i] = Integer.MAX_VALUE;
-        D[K] = 0;
+        List<List<Edge>> A = new ArrayList<>();
+        for (int i = 0; i <= V; i++) A.add(new ArrayList<>());
 
-        boolean[] visited = new boolean[V + 1];
-        
-        PriorityQueue<Node> Q = new PriorityQueue<>();
-        Q.add(new Node(K, 0));
-
-        for(int i = 0; i < E; i++) {
+        for (int i = 0; i < E; i++) {
             st = new StringTokenizer(br.readLine());
             int u = Integer.parseInt(st.nextToken());
             int v = Integer.parseInt(st.nextToken());
             int w = Integer.parseInt(st.nextToken());
-            A.get(u).add(new Node(v, w));
+            A.get(u).add(new Edge(v, w));
         }
 
-        while(!Q.isEmpty()) {
-            Node now = Q.poll();
-            if(visited[now.v]) continue;
-            visited[now.v] = true;
+        int[] dist = new int[V + 1];
+        Arrays.fill(dist, Integer.MAX_VALUE);
+        boolean[] visited = new boolean[V + 1];
 
-            for(Node next : A.get(now.v)) {
-                if(D[next.v] > D[now.v] + next.w) {
-                    D[next.v] = D[now.v] + next.w;
-                    Q.add(new Node(next.v, D[next.v]));
+        PriorityQueue<Edge> Q = new PriorityQueue<>();
+        dist[S] = 0;
+        Q.offer(new Edge(S, 0));
+
+        while (!Q.isEmpty()) {
+            Edge cur = Q.poll();
+            int now = cur.to;
+            if (visited[now]) continue;
+            visited[now] = true;
+
+            for (Edge edge : A.get(now)) {
+                int weight = dist[now] + edge.weight;
+
+                if (!visited[edge.to] && weight < dist[edge.to]) {
+                    dist[edge.to] = weight;
+                    Q.offer(new Edge(edge.to, weight));
                 }
             }
         }
 
-        for(int i = 1; i <= V; i++) {
-            if(visited[i]) bw.write(D[i] + "\n");
-            else bw.write("INF\n");
+        StringBuilder sb = new StringBuilder();
+        for (int i = 1; i <= V; i++) {
+            sb.append(dist[i] == Integer.MAX_VALUE ? "INF" : dist[i]).append('\n');
         }
-        
-        bw.flush();
-        bw.close();
-        br.close();
+        System.out.print(sb);
     }
 
-    static class Node implements Comparable<Node> {
-        int v;
-        int w;
+    static class Edge implements Comparable<Edge> {
+        int to, weight;
 
-        public Node(int v, int w) {
-            this.v = v;
-            this.w = w;
+        Edge(int to, int weight) {
+            this.to = to;
+            this.weight = weight;
         }
 
         @Override
-        public int compareTo(Node o) {
-            return this.w - o.w;
+        public int compareTo(Edge e) {
+            return Integer.compare(this.weight, e.weight);
         }
     }
 }
