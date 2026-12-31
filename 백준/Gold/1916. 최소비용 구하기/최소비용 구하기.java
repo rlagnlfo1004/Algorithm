@@ -1,76 +1,69 @@
-/* ************************************************************************** */
-/*                                                                            */
-/*                                                      :::    :::    :::     */
-/*   Problem Number: 1916                              :+:    :+:      :+:    */
-/*                                                    +:+    +:+        +:+   */
-/*   By: hrkim2001 <boj.kr/u/hrkim2001>              +#+    +#+          +#+  */
-/*                                                  +#+      +#+        +#+   */
-/*   https://boj.kr/1916                           #+#        #+#      #+#    */
-/*   Solved: 2026/04/09 02:28:05 by hrkim2001     ###          ###   ##.kr    */
-/*                                                                            */
-/* ************************************************************************** */
+/* ============================================================================================ */
+/*                                                                                              */
+/*     _   _  ____    _  __ _                                                                   */
+/*    | | | ||  _ \   | |/ /(_) _ __ ___     Problem : 1916                                     */
+/*    | |_| || |_) |  | ' / | || '_ ` _ \    Author  : hrkim2001                                */
+/*    |  _  ||  _ <   | . \ | || | | | | |   Link    : https://www.acmicpc.net/problem/1916     */
+/*    |_| |_||_| \_\  |_|\_\|_||_| |_| |_|   Created : 2026/12/31 21:59:23                      */
+/*                                                                                              */
+/* ============================================================================================ */
 import java.util.*;
 import java.io.*;
 
-public class Main {
+class Main {
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        
         int N = Integer.parseInt(br.readLine());
         int M = Integer.parseInt(br.readLine());
-
-        ArrayList<ArrayList<Node>> A = new ArrayList<>();
-        for(int i = 0; i <= N; i++) A.add(new ArrayList<>());
         
-        StringTokenizer st;
+        List<List<Edge>> A = new ArrayList<>();
+        for(int i = 0; i <= N; i++) A.add(new ArrayList<>());
+
+        int[] dist = new int[N + 1];
+        Arrays.fill(dist, Integer.MAX_VALUE);
+        boolean[] visited = new boolean[N + 1];
+
         for(int i = 0; i < M; i++) {
-            st = new StringTokenizer(br.readLine());
+            StringTokenizer st = new StringTokenizer(br.readLine());
             int u = Integer.parseInt(st.nextToken());
             int v = Integer.parseInt(st.nextToken());
             int w = Integer.parseInt(st.nextToken());
-            A.get(u).add(new Node(v, w));
+            A.get(u).add(new Edge(v, w));
         }
 
-        st = new StringTokenizer(br.readLine());
-        int start = Integer.parseInt(st.nextToken());
-        int end = Integer.parseInt(st.nextToken());
+        StringTokenizer st = new StringTokenizer(br.readLine());
+        int s = Integer.parseInt(st.nextToken());
+        int e = Integer.parseInt(st.nextToken());
 
-        boolean[] visited = new boolean[N + 1];
+        dist[s] = 0;
+        PriorityQueue<int[]> Q = new PriorityQueue<>((a, b) -> Integer.compare(a[1], b[1]));
+        Q.offer(new int[]{ s, 0 });
 
-        PriorityQueue<Node> Q = new PriorityQueue<>();
-        Q.add(new Node(start, 0));
-        
         while(!Q.isEmpty()) {
-            Node now = Q.poll();
-            
-            if(now.v == end) {
-                System.out.println(now.w);
+            int[] cur = Q.poll();
+            if(cur[0] == e) {
+                System.out.println(cur[1]);
                 return;
             }
 
-            if(visited[now.v]) continue;
-            visited[now.v] = true;
+            if(visited[cur[0]]) continue;
+            visited[cur[0]] = true;
 
-            for(Node next : A.get(now.v)) {
-                Q.add(new Node(next.v, now.w + next.w));
+            for(Edge next : A.get(cur[0])) {
+                if(visited[next.v]) continue;
+                if(dist[next.v] > dist[cur[0]] + next.w) {
+                    dist[next.v] = dist[cur[0]] + next.w;
+                    Q.offer(new int[] { next.v, dist[next.v]} );
+                }
             }
         }
-
-        br.close();
     }
 
-    static class Node implements Comparable<Node> {
-        int v;
-        int w;
-
-        public Node(int v, int w) {
+    static class Edge {
+        int v, w;
+        Edge(int v, int w) {
             this.v = v;
             this.w = w;
-        }
-
-        @Override
-        public int compareTo(Node o) {
-            return this.w - o.w;
         }
     }
 }
