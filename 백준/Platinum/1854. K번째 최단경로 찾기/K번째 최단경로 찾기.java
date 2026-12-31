@@ -1,83 +1,53 @@
-/* ************************************************************************** */
-/*                                                                            */
-/*                                                      :::    :::    :::     */
-/*   Problem Number: 1854                              :+:    :+:      :+:    */
-/*                                                    +:+    +:+        +:+   */
-/*   By: hrkim2001 <boj.kr/u/hrkim2001>              +#+    +#+          +#+  */
-/*                                                  +#+      +#+        +#+   */
-/*   https://boj.kr/1854                           #+#        #+#      #+#    */
-/*   Solved: 2026/04/10 02:57:08 by hrkim2001     ###          ###   ##.kr    */
-/*                                                                            */
-/* ************************************************************************** */
 import java.util.*;
 import java.io.*;
 
-public class Main {
+class Main {
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(System.out));
-        
         StringTokenizer st = new StringTokenizer(br.readLine());
         int n = Integer.parseInt(st.nextToken());
         int m = Integer.parseInt(st.nextToken());
         int k = Integer.parseInt(st.nextToken());
 
-        ArrayList<ArrayList<Node>> A = new ArrayList<>();
-        for(int i = 0; i <= n; i++) A.add(new ArrayList<>());
+        int[][] cost = new int[n + 1][n + 1];
+        PriorityQueue<Integer>[] dist = new PriorityQueue[n + 1];
+        for (int i = 0; i <= n; i++) dist[i] = new PriorityQueue<>(Collections.reverseOrder());
+        dist[1].offer(0);
 
-        ArrayList<PriorityQueue<Integer>> result = new ArrayList<>();
-        for(int i = 0; i <= n; i++) result.add(new PriorityQueue<>(k, (o1, o2) -> o2 - o1));
-        result.get(1).add(0);
-        
-        for(int i = 0; i < m; i++) {
+        for (int i = 0; i < m; i++) {
             st = new StringTokenizer(br.readLine());
-            int a = Integer.parseInt(st.nextToken());
-            int b = Integer.parseInt(st.nextToken());
-            int c = Integer.parseInt(st.nextToken());
-            A.get(a).add(new Node(b, c));
+            int u = Integer.parseInt(st.nextToken());
+            int v = Integer.parseInt(st.nextToken());
+            int w = Integer.parseInt(st.nextToken());
+            cost[u][v] = w;
         }
 
-        PriorityQueue<Node> Q = new PriorityQueue<>();
-        Q.add(new Node(1, 0));
+        PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(a[1], b[1]));
+        pq.offer(new int[]{1, 0});
 
-        while(!Q.isEmpty()) {
-            Node now = Q.poll();
-            
-            for(Node next : A.get(now.v)) {
-                int weight = now.w + next.w;
-                if(result.get(next.v).size() < k) {
-                    result.get(next.v).add(weight);
-                    Q.add(new Node(next.v, weight));
-                } else if(result.get(next.v).peek() > weight) {
-                    result.get(next.v).poll();
-                    result.get(next.v).add(weight);
-                    Q.add(new Node(next.v, weight));
+        while (!pq.isEmpty()) {
+            int[] now = pq.poll();
+            int u = now[0], d = now[1];
+
+            for (int v = 1; v <= n; v++) {
+                if (cost[u][v] == 0) continue;
+                int nd = d + cost[u][v];
+
+                if (dist[v].size() < k) {
+                    dist[v].offer(nd);
+                    pq.offer(new int[]{v, nd});
+                } else if (dist[v].peek() > nd) {
+                    dist[v].poll();
+                    dist[v].offer(nd);
+                    pq.offer(new int[]{v, nd});
                 }
             }
         }
 
-        for(int i = 1; i <= n; i++) {
-            if(result.get(i).size() < k) bw.write("-1\n");
-            else bw.write(result.get(i).peek() + "\n");
+        StringBuilder sb = new StringBuilder();
+        for (int i = 1; i <= n; i++) {
+            sb.append(dist[i].size() < k ? -1 : dist[i].peek()).append('\n');
         }
-
-        bw.flush();
-        bw.close();
-        br.close();
-    }
-
-    static class Node implements Comparable<Node> {
-        int v;
-        int w;
-
-        public Node(int v, int w) {
-            this.v = v;
-            this.w = w;
-        }
-
-        @Override
-        public int compareTo(Node o) {
-            return this.w - o.w;
-        }
+        System.out.print(sb);
     }
 }
