@@ -1,77 +1,66 @@
-/* ************************************************************************** */
-/*                                                                            */
-/*                                                      :::    :::    :::     */
-/*   Problem Number: 1219                              :+:    :+:      :+:    */
-/*                                                    +:+    +:+        +:+   */
-/*   By: hrkim2001 <boj.kr/u/hrkim2001>              +#+    +#+          +#+  */
-/*                                                  +#+      +#+        +#+   */
-/*   https://boj.kr/1219                           #+#        #+#      #+#    */
-/*   Solved: 2026/01/19 17:03:29 by hrkim2001     ###          ###   ##.kr    */
-/*                                                                            */
-/* ************************************************************************** */
-import java.io.*;
+/* ============================================================================================ */
+/*                                                                                              */
+/*     _   _  ____    _  __ _                                                                   */
+/*    | | | ||  _ \   | |/ /(_) _ __ ___     Problem : 1219                                     */
+/*    | |_| || |_) |  | ' / | || '_ ` _ \    Author  : hrkim2001                                */
+/*    |  _  ||  _ <   | . \ | || | | | | |   Link    : https://www.acmicpc.net/problem/1219     */
+/*    |_| |_||_| \_\  |_|\_\|_||_| |_| |_|   Created : 2027/01/02 14:31:10                      */
+/*                                                                                              */
+/* ============================================================================================ */
 import java.util.*;
+import java.io.*;
 
-public class Main {
-
-    static Edge[] edges;
-    static long[] distance;
-    static int[] money;
-
+class Main {
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
         StringTokenizer st = new StringTokenizer(br.readLine());
 
         int N = Integer.parseInt(st.nextToken());
-        int start = Integer.parseInt(st.nextToken());
-        int end = Integer.parseInt(st.nextToken());
+        int s = Integer.parseInt(st.nextToken());
+        int e = Integer.parseInt(st.nextToken());
         int M = Integer.parseInt(st.nextToken());
 
-        distance = new long[N];
-        for (int i = 0; i < N; i++) {
-            distance[i] = Long.MIN_VALUE;
-        }
+        long[] distance = new long[N];
+        int[] earn = new int[N];
+        Edge[] edges = new Edge[M];
 
-        edges = new Edge[M];
-        for (int i = 0; i < M; i++) {
+        for(int i = 0; i < M; i++) {
             st = new StringTokenizer(br.readLine());
-            edges[i] = new Edge(Integer.parseInt(st.nextToken()),
-                                Integer.parseInt(st.nextToken()),
-                                Integer.parseInt(st.nextToken()));
+            int u = Integer.parseInt(st.nextToken());
+            int v = Integer.parseInt(st.nextToken());
+            int w = Integer.parseInt(st.nextToken());
+            edges[i] = new Edge(u, v, w);
         }
 
-        money = new int[N];
         st = new StringTokenizer(br.readLine());
-        for (int i = 0; i < N; i++) {
-            money[i] = Integer.parseInt(st.nextToken());
-        }
+        for(int i = 0; i < N; i++) earn[i] = Integer.parseInt(st.nextToken());
 
-        distance[start] = money[start];
-        for (int i = 0; i < 2 * N; i++) {
+        Arrays.fill(distance, Long.MIN_VALUE);
+        distance[s] = earn[s];
+
+        for(int i = 0; i < N * 2; i++) {
             for(Edge edge : edges) {
-                if (distance[edge.s] == Long.MIN_VALUE) { 
-                    continue;
-                } else if (distance[edge.s] == Long.MAX_VALUE) {
-                    distance[edge.e] = Long.MAX_VALUE;
-                } else if (distance[edge.s] - edge.w + money[edge.e] > distance[edge.e]) {
-                    distance[edge.e] = distance[edge.s] - edge.w + money[edge.e];
-                    if (i >= N - 1) {
-                        distance[edge.e] = Long.MAX_VALUE;
-                    }
+                if(distance[edge.u] == Long.MIN_VALUE) continue;
+                
+                else if(distance[edge.u] == Long.MAX_VALUE) distance[edge.v] = Long.MAX_VALUE;
+
+                else if(distance[edge.v] < distance[edge.u] - edge.w + earn[edge.v]) {
+                    distance[edge.v] = distance[edge.u] - edge.w + earn[edge.v];
+                    if(i > N - 2) distance[edge.v] = Long.MAX_VALUE;
                 }
             }
         }
 
-        if(distance[end] == Long.MAX_VALUE) System.out.println("Gee");
-        else if(distance[end] == Long.MIN_VALUE) System.out.println("gg");
-        else System.out.println(distance[end]);
+        if(distance[e] == Long.MAX_VALUE) System.out.println("Gee");
+        else if (distance[e] == Long.MIN_VALUE) System.out.println("gg");
+        else System.out.println(distance[e]);
     }
 
     static class Edge {
-        int s, e, w;
-        public Edge (int s, int e, int w) {
-            this.s = s;
-            this.e = e;
+        int u, v, w;
+        Edge (int u, int v, int w) {
+            this.u = u;
+            this.v = v;
             this.w = w;
         }
     }
